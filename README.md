@@ -1,106 +1,88 @@
-# 🏎️ F1 Pit-Wall Telemetry & Archive Hub
+# F1 Pit-Wall Telemetry & Archive Hub
 
-An interactive Formula 1 telemetry, race-calendar, championship simulation, and historical archive platform (**1950–2026**) built with a **FastAPI** backend and a **Streamlit** frontend.
+An interactive Formula 1 telemetry, race-calendar, championship simulation, ML race-outcome forecasting, AI SQL analyst, 3D livery customization, and historical archive platform (**1950–2026**) built with **FastAPI**, **SQLite**, **LightGBM**, **FastF1**, **Gemini**, and **Streamlit**.
 
-> **Source Code Visibility:** The core application source code is maintained in a private repository (`Adarshjat11/f1-pitwall-hub`). This showcase README provides the live deployment links, feature overview, architecture, and preview screenshots.
-
----
-
-## 🌐 Live Deployments
-
-* **Interactive Dashboard (Streamlit Cloud):** [https://f1-pitwall-app.streamlit.app](https://f1-pitwall-app.streamlit.app)
-* **Backend API & Health Check (Render):** [https://f1-pitwall-hub.onrender.com](https://f1-pitwall-hub.onrender.com)
+> **Repository Note:** Production source code is maintained in a private repository (`Adarshjat11/f1-pitwall-hub`). This public showcase repository provides live deployment links, system architecture, UI previews, and access-request details.
 
 ---
 
-## 📸 Application Screenshots
+## Live Deployments
 
-> *Note: Upload your exported PNG/JPG images to `docs/screenshots/` in this repository so GitHub renders them automatically.*
-
-| Feature View | Preview |
-| :--- | :--- |
-| **Pit-Wall Telemetry & Driver Comparison** | ![Pit-Wall Telemetry Console](docs/screenshots/telemetry-console.png) |
-| **Official 1950–2026 Race Calendar & Schedule** | ![Official Formula 1 Race Calendar](docs/screenshots/race-calendar.png) |
-| **Championship Title Permutation Simulator** | ![Championship Simulator](docs/screenshots/championship-simulator.png) |
-| **ML Race Outcome & What-If Grid Forecast** | ![Race Outcome Predictor](docs/screenshots/race-predictor.png) |
-| **Pit-Wall AI Analyst (Natural Language SQL)** | ![Pit-Wall AI Analyst](docs/screenshots/ai-analyst.png) |
+* **Interactive Pit-Wall Dashboard (Streamlit):** [https://f1-pitwall-app.streamlit.app](https://f1-pitwall-app.streamlit.app)
+* **Backend API & Health Status (Render):** [https://f1-pitwall-hub.onrender.com](https://f1-pitwall-hub.onrender.com)
 
 ---
 
-## ✨ Key Features
+## Application Previews
 
-* **1950–2026 Season Archive & Calendar:** Synchronized season selection across the sidebar, yearly race calendar, standings, constructor histories, and circuit encyclopedias.
-* **Race Telemetry & Driver Coaching:** Lap-by-lap pace replay with optional fuel-burn mass correction (`-0.033s/lap`), pit-stop and race-control timelines, tyre degradation curves, and 24-sector GPS delta maps.
-* **ML Race Outcome & What-If Simulator:** LightGBM-powered finishing order and podium probability forecaster with interactive starting-grid overrides and automatic archive fallback.
-* **Championship Title Simulator:** Drivers' and Constructors' standings calculator with remaining-race permutation modeling.
-* **3D Livery Studio & Track Lab:** Interactive chassis livery customizer, circuit layout drawing challenge, and downloadable paddock credentials.
-* **Pit-Wall AI Analyst:** Natural-language Q&A backed by Gemini and guarded read-only SQLite execution.
-* **Security & Resilience:** Constant-time `ADMIN_API_KEY` protection for administrative routes, strict `FRONTEND_ORIGINS` CORS policy, per-IP rate limiting, magic-byte image validation, and FastF1 rate-limit quota protection.
+### 1. Official Formula 1 Race Calendar (1950–2026)
+Synchronized season switching across the sidebar, monthly race weekend calendar grid, round metrics, and session/driver selector.
 
----
+![Official Formula 1 Race Calendar](Screenshot%202026-12-10%20210838.png)
 
-## 🏗️ System Architecture
+### 2. Telemetry Replay, Fuel-Burn Correction & Archive Reconstruction
+Head-to-head driver comparison with lap-by-lap pace deltas, optional fuel-burn mass correction (`-0.033s/lap`), interactive lap scrubber, and automatic historical archive telemetry reconstruction.
 
-```text
-f1-pitwall-hub/
-├── backend/
-│   ├── main.py               # FastAPI server, CORS, security headers, rate limits & API routes
-│   ├── telemetry_engine.py   # Lap replay metrics, fuel correction & 24-sector GPS delta coach
-│   ├── predictor.py          # LightGBM race outcome model with historical archive fallback
-│   ├── calendar_service.py   # 1950–2026 season calendars, standings & title permutations
-│   ├── auto_updater.py       # Background incremental season sync (Jolpica-F1)
-│   ├── ingest.py             # FastF1 telemetry ingestion with rate-limit safeguards
-│   └── database.py           # SQLite schema, read-only query guard & storage limits
-├── frontend/
-│   ├── app.py                # Streamlit multi-view Pit-Wall console
-│   └── widgets.py            # 3D livery studio, circuit game & scorecard components
-├── Dockerfile                # Production container configuration (includes libgomp1 for LightGBM)
-└── requirements.txt
-```
+![Telemetry Replay & Archive Reconstruction](Screenshot%202026-12-11%20155501.png)
+
+### 3. LightGBM ML Race Outcome Forecaster & What-If Grid Simulator
+Machine learning race-outcome and podium-probability predictor trained on historical race results, featuring interactive starting-grid overrides (`+5 Grid Penalty`, `Reverse Top 6`).
+
+![ML Race Outcome Forecaster & What-If Simulator](Screenshot%202026-12-11%20155529.png)
+
+### 4. Pit-Wall AI Analyst (Natural-Language to Read-Only SQL)
+Conversational F1 data assistant powered by Gemini (`gemini-3.5-flash-lite`) with self-healing read-only SQLite query generation across 1950–2026 World Championship records.
+
+![Pit-Wall AI Analyst](Screenshot%202026-12-11%20155600.png)
 
 ---
 
-## 🛠️ Local Development Setup
+## Key Capabilities
 
-```bash
-# 1. Clone the repository
-git clone https://github.com/Adarshjat11/f1-pitwall-hub.git
-cd f1-pitwall-hub
-
-# 2. Create and activate a virtual environment
-python -m venv .venv
-.venv\Scripts\activate        # Windows
-# source .venv/bin/activate     # macOS / Linux
-
-# 3. Install dependencies
-pip install -r requirements.txt
-```
-
-Create a `.env` file in the project root:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
-ADMIN_API_KEY=your_admin_secret_key
-FRONTEND_ORIGINS=http://localhost:8501
-```
-
-Run the backend and frontend in separate terminals:
-
-```bash
-# Terminal 1: FastAPI Backend
-uvicorn backend.main:app --reload --port 8000
-
-# Terminal 2: Streamlit Frontend
-streamlit run frontend/app.py
-```
+* **1950–2026 Historical Archive & Calendar:** Complete World Championship records across 77 seasons, including driver career milestones, constructor lineages, and circuit profiles.
+* **Telemetry Replay & 24-Sector GPS Maps:** Lap-by-lap pace comparison with fuel-burn mass correction (`-0.033s/lap`), pit-stop timelines, tyre degradation curves, and automatic historical archive fallbacks when live FastF1 telemetry streams are unavailable or rate-limited.
+* **ML Race Outcome Forecaster & Title Simulator:** LightGBM rank and podium-probability predictor with custom what-if starting grids, paired with a remaining-race drivers' championship permutation simulator.
+* **Pit-Wall AI Analyst:** Natural-language F1 querying backed by Gemini and a hardened read-only SQLite execution layer.
+* **3D Livery Studio & Circuit Challenge:** Interactive chassis wrap/decal customizer with server-side magic-byte file verification and a track-drawing challenge.
+* **Security & Quota Hardening:** Constant-time `ADMIN_API_KEY` verification, strict `FRONTEND_ORIGINS` CORS policies, per-IP sliding-window rate limiting, and FastF1 upstream quota management.
 
 ---
 
-## 🔑 Requesting Source Code Access
+## System Architecture
 
-If you are a recruiter, collaborator, or technical reviewer and would like read access to the private source repository (`Adarshjat11/f1-pitwall-hub`), please reach out to **Adarsh Jat**:
+```mermaid
+flowchart TB
+    subgraph Client["Presentation Tier — Streamlit Community Cloud"]
+        UI["F1 Pit-Wall Web Console\n(Plotly Charts • 3D Three.js Livery • Track Canvas)"]
+    end
 
-* **Email:** `adarshjat3011@gmail.com`
-* **GitHub:** [@Adarshjat11](https://github.com/Adarshjat11)
+    subgraph Security["Edge & API Security Layer — FastAPI (Render)"]
+        CORS["CORS & CSP Middleware\n(Strict Origin Allowlist)"]
+        RL["Sliding-Window Rate Limiter\n& Constant-Time Admin Auth"]
+    end
 
-Please include your **name**, **role/organization**, **GitHub username**, and a brief note on the purpose of your review.
+    subgraph Core["Application & Intelligence Services"]
+        TEL["Telemetry & Archive Fallback Engine\n(Fuel-Burn Correction • 24-Sector Reconstruction)"]
+        ML["LightGBM Race Forecaster\n& Title Permutation Simulator"]
+        SQLAI["Pit-Wall AI Analyst\n(Gemini NL-to-SQL + Self-Healing Validator)"]
+        SYNC["Async Background Workers\n(Startup Archive Backfill & Incremental Sync)"]
+    end
+
+    subgraph Data["Data & External Upstream Layer"]
+        DB[("SQLite Archive & Telemetry DB\n1950–2026 Results • Laps • Liveries")]
+        FF1["FastF1 Live Timing API\n(LRU Session Cache)"]
+        JOL["Jolpica / Ergast F1 API\n& Wikipedia / Media Resolvers"]
+        GEM["Google Gemini API\n(gemini-3.5-flash-lite)"]
+    end
+
+    UI <-->|"HTTPS / REST JSON"| CORS
+    CORS --> RL
+    RL --> TEL & ML & SQLAI
+
+    TEL <-->|"Live Telemetry"| FF1
+    TEL <-->|"Archive Fallback"| DB
+    ML <-->|"Feature Engineering"| DB
+    SQLAI <-->|"Prompt & Schema"| GEM
+    SQLAI -->|"Read-Only SELECT"| DB
+    SYNC -->|"Scheduled Ingestion"| JOL
+    SYNC -->|"Upsert Records"| DB
